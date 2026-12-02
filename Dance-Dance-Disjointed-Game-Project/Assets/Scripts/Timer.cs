@@ -12,7 +12,7 @@ public class Timer : MonoBehaviour
     public bool countDown;
 
     public bool hasLimit;
-    public static float timerLimit = 8;
+    public float timerLimit = 8;
 
     public GameObject gameOverScreen;
     public bool isGameOver = false;
@@ -37,7 +37,7 @@ public class Timer : MonoBehaviour
             SetTimerText();
             //FailsCounter.instance.LoseLife();
 
-            FailsCounter.instance.AddStrike();
+            failsCounter.AddStrike();
 
             if (failsCounter.firstStrike == true && failsCounter.secondStrike == true && failsCounter.thirdStrike == true)
             {
@@ -46,6 +46,8 @@ public class Timer : MonoBehaviour
             }
 
             dancePoseSequence.OnGroupsAligned();
+
+            return;
 
             //if (failsCounter.livesRemaining <= 0)
             //{
@@ -59,11 +61,11 @@ public class Timer : MonoBehaviour
 
         SetTimerText();
 
-        if (Input.GetKeyDown(KeyCode.R) && isGameOver == true)
-        {
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        }
+        //if (Input.GetKeyDown(KeyCode.R) && isGameOver == true)
+        //{
+        //    Time.timeScale = 1f;
+        //    SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        //}
     }
 
     public void SetTimerText()

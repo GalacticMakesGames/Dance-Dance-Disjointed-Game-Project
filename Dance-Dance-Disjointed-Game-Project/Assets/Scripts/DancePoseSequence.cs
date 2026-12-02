@@ -14,6 +14,8 @@ public class TargetGroup
 {
     public string poseGroupName;
     public TargetPose[] dancePoseArray; // Array of targets in this specific group
+    public GameObject dancePartner1;
+    public GameObject dancePartner2;
 }
 
 public class DancePoseSequence : MonoBehaviour
@@ -30,8 +32,17 @@ public class DancePoseSequence : MonoBehaviour
 
     public ChoreoProgressBar choreoProgressBar;
 
+    public ScoreCounter scoreCounter;
+
+    public GameObject positiveAffirmationBubbles;
+
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip applaudingCrowd;
+
     void Start()
     {
+        positiveAffirmationBubbles.SetActive(false);
+
         DeactivateAllGroups();
         ShufflePoseGroups();
         ActivateGroup(0);
@@ -50,6 +61,15 @@ public class DancePoseSequence : MonoBehaviour
                 {
                     item.targetPose.SetActive(false);
                 }
+            }
+        }
+
+        foreach (TargetGroup group in poseGroup)
+        {
+            if (group.dancePartner1 != null && group.dancePartner2 != null)
+            {
+                group.dancePartner1.SetActive(false);
+                group.dancePartner2.SetActive(false);
             }
         }
     }
@@ -108,13 +128,18 @@ public class DancePoseSequence : MonoBehaviour
 
         if (isPoseCompleted == true)
         {
-            //ScoreCounter.instance.AddPoint();
-            choreoProgressBar.ChoreoBarFill(1);
+            StartCoroutine(GroupsAlignedSequence());
         }
 
         foreach (var item in poseGroup[currentGroupIndex].dancePoseArray)
         {
             if (item.targetPose != null) item.targetPose.SetActive(false);
+        }
+
+        if (poseGroup[currentGroupIndex].dancePartner1 != null && poseGroup[currentGroupIndex].dancePartner2 != null)
+        {
+            poseGroup[currentGroupIndex].dancePartner1.SetActive(false);
+            poseGroup[currentGroupIndex].dancePartner2.SetActive(false);
         }
 
         currentGroupIndex++;
@@ -126,8 +151,61 @@ public class DancePoseSequence : MonoBehaviour
         else
         {
             //ActivateGroup(0);
-            Debug.Log("Choreography Complete! No more poses left in array. Activate Game Over Screen.");
+            Debug.Log("No more poses left in array and choreography not yet complete. Generating new random order of poses.");
+
+            DeactivateAllGroups();
+            ShufflePoseGroups();
+            ActivateGroup(0);
         }
+
+        //if (isPoseCompleted == true)
+        //{
+        //    ScoreCounter.instance.AddPoint();
+        //    choreoProgressBar.ChoreoBarFill(1);
+        //}
+
+        //foreach (var item in poseGroup[currentGroupIndex].dancePoseArray)
+        //{
+        //    if (item.targetPose != null) item.targetPose.SetActive(false);
+        //}
+
+        //if (poseGroup[currentGroupIndex].dancePartner1 != null && poseGroup[currentGroupIndex].dancePartner2 != null)
+        //{
+        //    poseGroup[currentGroupIndex].dancePartner1.SetActive(false);
+        //    poseGroup[currentGroupIndex].dancePartner2.SetActive(false);
+        //}
+
+        //currentGroupIndex++;
+
+        //if (currentGroupIndex < poseGroup.Length)
+        //{
+        //    ActivateGroup(currentGroupIndex);
+        //}
+        //else
+        //{
+        //    //ActivateGroup(0);
+        //    Debug.Log("No more poses left in array and choreography not yet complete. Generating new random order of poses.");
+
+        //    DeactivateAllGroups();
+        //    ShufflePoseGroups();
+        //    ActivateGroup(0);
+        //}
+    }
+
+    private IEnumerator GroupsAlignedSequence()
+    {
+        ScoreCounter.instance.AddPoint();
+        choreoProgressBar.ChoreoBarFill(1);
+        scoreCounter.AddToStreak();
+
+        positiveAffirmationBubbles.SetActive(true);
+        audioSource.PlayOneShot(applaudingCrowd);
+
+        yield return new WaitForSeconds(2f);
+
+        positiveAffirmationBubbles.SetActive(false);
+
+        yield return new WaitForSeconds(1f);
     }
 
     private void ActivateGroup(int index)
@@ -141,6 +219,12 @@ public class DancePoseSequence : MonoBehaviour
         foreach (var item in poseGroup[currentGroupIndex].dancePoseArray)
         {
             if (item.targetPose != null) item.targetPose.SetActive(true);
+        }
+
+        if (poseGroup[currentGroupIndex].dancePartner1 != null && poseGroup[currentGroupIndex].dancePartner2 != null)
+        {
+            poseGroup[currentGroupIndex].dancePartner1.SetActive(true);
+            poseGroup[currentGroupIndex].dancePartner2.SetActive(true);
         }
 
         isPoseCompleted = false;

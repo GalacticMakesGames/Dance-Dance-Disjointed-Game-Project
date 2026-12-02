@@ -6,7 +6,7 @@ using TMPro;
 
 public class FailsCounter : MonoBehaviour
 {
-    public static FailsCounter instance;
+    //public static FailsCounter instance;
 
     //public TextMeshProUGUI livesRemainingText;
     //public int livesRemaining = 5;
@@ -19,9 +19,16 @@ public class FailsCounter : MonoBehaviour
     public bool secondStrike = false;
     public bool thirdStrike = false;
 
+    public ScoreCounter scoreCounter;
+
+    public GameObject negativeAffirmationBubbles;
+
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip booingCrowd;
+
     void Awake()
     {
-        instance = this;
+        //instance = this;
     }
 
     void Start()
@@ -30,6 +37,8 @@ public class FailsCounter : MonoBehaviour
         firstStrikeX.SetActive(false);
         secondStrikeX.SetActive(false);
         thirdStrikeX.SetActive(false);
+
+        negativeAffirmationBubbles.SetActive(false);
     }
 
     public void AddStrike()
@@ -38,17 +47,45 @@ public class FailsCounter : MonoBehaviour
         {
             firstStrikeX.SetActive(true);
             firstStrike = true;
+
+            secondStrikeX.SetActive(false);
+            thirdStrikeX.SetActive(false);
+            secondStrike = false;
+            thirdStrike = false;
+
+            StartCoroutine(StrikeSequence());
         }
         else if (firstStrike == true && secondStrike == false && thirdStrike == false)
         {
             secondStrikeX.SetActive(true);
             secondStrike = true;
+
+            thirdStrikeX.SetActive(false);
+            thirdStrike = false;
+
+            StartCoroutine(StrikeSequence());
         }
         else if (firstStrike == true && secondStrike == true && thirdStrike == false)
         {
             thirdStrikeX.SetActive(true);
             thirdStrike = true;
+
+            StartCoroutine(StrikeSequence());
         }
+    }
+
+    private IEnumerator StrikeSequence()
+    {
+        negativeAffirmationBubbles.SetActive(true);
+        audioSource.PlayOneShot(booingCrowd);
+
+        scoreCounter.OnStreakBroken();
+
+        yield return new WaitForSeconds(2f);
+
+        negativeAffirmationBubbles.SetActive(false);
+
+        yield return new WaitForSeconds(1f);
     }
 
     //public void LoseLife()

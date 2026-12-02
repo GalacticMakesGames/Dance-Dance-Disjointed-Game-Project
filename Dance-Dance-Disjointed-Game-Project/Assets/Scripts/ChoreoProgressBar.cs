@@ -5,11 +5,13 @@ using UnityEngine.UI;
 
 public class ChoreoProgressBar : MonoBehaviour
 {
-    public int maxChoreoBarFill = 20;
+    public int maxChoreoBarFill = 15;
     public int currentChoreoBarFill = 0;
 
     public Image fillImage;
     private Slider slider;
+
+    public GameObject victoryScreen;
 
     void Awake()
     {
@@ -27,6 +29,7 @@ public class ChoreoProgressBar : MonoBehaviour
         // trigger victory screen when the choro is completed
         if (fillValue >= slider.maxValue)
         {
+            VictoryState();
             Debug.Log("Choreography Complete! Victory Screen enabled.");
         }
 
@@ -45,5 +48,11 @@ public class ChoreoProgressBar : MonoBehaviour
     {
         currentChoreoBarFill += fillAmount;
         currentChoreoBarFill = Mathf.Clamp(currentChoreoBarFill, 0, maxChoreoBarFill);
+    }
+
+    public void VictoryState()
+    {
+        Time.timeScale = 0f;
+        victoryScreen.SetActive(true);
     }
 }
